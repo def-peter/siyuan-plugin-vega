@@ -1,6 +1,6 @@
 # Vega for SiYuan · Vega 图表
 
-[English](README.md) · [反馈问题](https://github.com/def-peter/siyuan-plugin-vega/issues) · [Vega-Lite 示例库](https://vega.github.io/vega-lite/examples/)
+[English](README.md) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/def-peter/siyuan-plugin-vega/issues) · [Vega-Lite 示例库](https://vega.github.io/vega-lite/examples/)
 
 在思源笔记中输入 `/vega`，插入一张可以直接修改的图表。数据和图表设置都保存在普通的 Markdown 代码块里，停用插件后仍能查看和编辑 JSON。
 
@@ -59,4 +59,6 @@ pnpm build
 
 开发规范见[官方插件示例](https://github.com/siyuan-note/plugin-sample/blob/main/README.zh-CN.md)和[集市说明](https://github.com/siyuan-note/bazaar/blob/main/README.zh-CN.md)。
 
-这是独立开发的社区插件。
+## 许可证
+
+这是独立开发的社区插件，采用 [MIT 许可证](LICENSE)。安装包中的 `THIRD-PARTY-LICENSES.md` 列出了随插件分发的第三方依赖及其许可。

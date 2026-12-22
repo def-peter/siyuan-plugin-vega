@@ -1,6 +1,6 @@
 # Vega for SiYuan
 
-[简体中文](README.zh-CN.md) · [Report an issue](https://github.com/def-peter/siyuan-plugin-vega/issues) · [Vega-Lite gallery](https://vega.github.io/vega-lite/examples/)
+[简体中文](README.zh-CN.md) · [Changelog (中文)](CHANGELOG.md) · [Report an issue](https://github.com/def-peter/siyuan-plugin-vega/issues) · [Vega-Lite gallery](https://vega.github.io/vega-lite/examples/)
 
 Type `/vega` in a SiYuan note to insert an editable chart. The data and chart
 settings live in an ordinary Markdown code block. You can still read and edit
@@ -69,4 +69,7 @@ only handles `NodeCustomBlock` elements with different Markdown syntax.
 See the [official plugin sample](https://github.com/siyuan-note/plugin-sample)
 and [marketplace guidelines](https://github.com/siyuan-note/bazaar).
 
-This is an independent community plugin.
+## License
+
+This independent community plugin is available under the [MIT License](LICENSE).
+The plugin archive includes `THIRD-PARTY-LICENSES.md` for bundled dependencies.

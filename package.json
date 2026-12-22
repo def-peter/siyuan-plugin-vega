@@ -3,6 +3,7 @@
   "version": "0.1.7",
   "description": "Render interactive Vega and Vega-Lite charts from code blocks in SiYuan.",
   "author": "def-peter",
+  "license": "MIT",
   "repository": "github:def-peter/siyuan-plugin-vega",
   "homepage": "https://github.com/def-peter/siyuan-plugin-vega",
   "bugs": "https://github.com/def-peter/siyuan-plugin-vega/issues",
