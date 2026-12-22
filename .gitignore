@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+package.zip
+*.tsbuildinfo
+*.log
+.env
+.env.*
+.npmrc
+.pnpm-store/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
