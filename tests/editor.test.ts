@@ -211,6 +211,8 @@ it("provides an edit action only for writable charts and removes it on entering 
   plugin.eventBus.emit("switch-protyle", { protyle });
   await vi.waitFor(() => expect(svg()).toBeTruthy());
   expect(action()).toBeTruthy();
+  expect(action()!.querySelector("svg use")?.getAttribute("href")).toBe("#iconEdit");
+  expect(action()!.classList.contains("ariaLabel")).toBe(true);
   action()!.click();
   expect(document.activeElement).toBe(code);
   expect(action()).toBeNull();
@@ -220,6 +222,48 @@ it("provides an edit action only for writable charts and removes it on entering 
   await Promise.resolve();
   expect(action()).toBeNull();
   host()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  expect(svg()).toBeTruthy();
+});
+
+it("clears a stale collapsed caret on chart clicks, including the block padding", async () => {
+  root.setAttribute("contenteditable", "true");
+  const { block } = addBlock();
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  root.focus();
+  const selection = document.getSelection()!;
+  for (const target of [svg()!, host()!, block]) {
+    selection.collapse(block, 2);
+    const event = new MouseEvent("mousedown", { bubbles: true, composed: true, cancelable: true });
+    expect(target.dispatchEvent(event)).toBe(false);
+    expect(selection.rangeCount).toBe(0);
+    // The editor may restore a boundary selection between mouse down and click.
+    selection.collapse(root, 0);
+    target.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    expect(selection.rangeCount).toBe(0);
+  }
+  const paragraph = document.createElement("p");
+  root.append(paragraph);
+  selection.collapse(paragraph, 0);
+  host()!.click();
+  expect(selection.anchorNode).toBe(paragraph);
+  selection.selectAllChildren(block);
+  host()!.click();
+  expect(selection.isCollapsed).toBe(false);
+  plugin.onunload();
+  const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+  expect(block.dispatchEvent(down)).toBe(true);
+});
+
+it("does not open hidden source when SiYuan selects the whole chart block", async () => {
+  root.setAttribute("contenteditable", "true");
+  const { block, code } = addBlock();
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  root.focus();
+  block.classList.add("protyle-wysiwyg--select");
+  document.getSelection()!.collapse(code, 0);
+  document.dispatchEvent(new Event("selectionchange"));
   expect(svg()).toBeTruthy();
 });
 

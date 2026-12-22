@@ -11,7 +11,7 @@ In a SiYuan 3.9.0+ test workspace, install the built `package.zip` from
 the marketplace's downloaded tab and enable Vega Charts. On a new line,
 type `/vega` and select **Insert Vega-Lite chart** or **Insert Vega chart**.
 Leave the block to see the example bar chart. Hover over it and click
-**Edit source** in the upper right to change the data.
+the pencil icon (**Edit source**) in the upper right to change the data.
 
 You can also create a `vega-lite` code block manually and paste this JSON.
 

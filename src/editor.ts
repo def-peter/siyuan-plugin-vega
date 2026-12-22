@@ -7,10 +7,29 @@ interface Preview {
   host: HTMLElement;
   code: HTMLElement;
   button: HTMLButtonElement;
+  events: AbortController;
   source: string;
   mode: string;
   dark: boolean;
   finalize?: () => void;
+}
+
+function isControl(event: MouseEvent) {
+  const target = event.composedPath()[0];
+  return target instanceof Element && target.closest(
+    "input, select, textarea, button, label, a, .protyle-icon, .protyle-action__language, .protyle-attr",
+  );
+}
+
+function clearChartCaret(block: HTMLElement) {
+  const selection = block.ownerDocument.getSelection();
+  if (!selection?.isCollapsed || !selection.anchorNode) return;
+  const { anchorNode, anchorOffset } = selection;
+  // Chromium can place the caret in the block or immediately beside it in its parent.
+  if (block.contains(anchorNode) || (anchorNode === block.parentNode &&
+      (anchorNode.childNodes[anchorOffset] === block || anchorNode.childNodes[anchorOffset - 1] === block))) {
+    selection.removeAllRanges();
+  }
 }
 
 export class ChartEditor {
@@ -126,7 +145,9 @@ export class ChartEditor {
     const mode = chartMode(language?.textContent ?? "");
     const code = block.querySelector<HTMLElement>(":scope > .hljs > [contenteditable]:last-child");
     const doc = block.ownerDocument;
-    const selected = doc.activeElement === this.root && code?.contains(doc.getSelection()?.anchorNode ?? null);
+    const wholeBlock = previous && block.matches(".protyle-wysiwyg--select, .protyle-wysiwyg--select-mode");
+    const selected = !wholeBlock && doc.activeElement === this.root &&
+      code?.contains(doc.getSelection()?.anchorNode ?? null);
     if (selected) this.selectedBlock = block;
     if (!mode || !code || selected || code.contains(doc.activeElement)) {
       this.remove(block);
@@ -149,7 +170,8 @@ export class ChartEditor {
     const mount = doc.createElement("div");
     host.attachShadow({ mode: "open" }).append(mount);
     const button = doc.createElement("button");
-    const preview: Preview = { host, button, code, source, mode, dark };
+    const events = new AbortController();
+    const preview: Preview = { host, button, code, source, mode, dark, events };
     this.previews.set(block, preview);
     code.parentElement!.after(host);
 
@@ -161,7 +183,9 @@ export class ChartEditor {
       doc.getSelection()?.collapse(code, 0);
     };
     button.type = "button";
-    button.className = "siyuan-plugin-vega-edit";
+    button.className = "siyuan-plugin-vega-edit protyle-icon protyle-icon--only ariaLabel";
+    button.dataset.position = "4north";
+    button.innerHTML = '<svg aria-hidden="true"><use href="#iconEdit"></use></svg>';
     button.contentEditable = "false";
     button.setAttribute("spin", "1");
     button.setAttribute("aria-label", chinese ? "编辑源码" : "Edit source");
@@ -173,15 +197,21 @@ export class ChartEditor {
       event.stopPropagation();
       edit();
     });
-    const isControl = (event: MouseEvent) => {
-      const target = event.composedPath()[0];
-      return target instanceof Element && target.closest("input, select, textarea, button, label, a");
-    };
-    host.addEventListener("mousedown", (event) => {
-      // Let Vega handle the event first, then suppress Chromium's editor caret.
-      if (event.button === 0 && !isControl(event)) event.preventDefault();
+    // The editor can already have a caret before mousedown or restore it on mouseup.
+    // Handle the surrounding blank area as well as the SVG without touching text selections.
+    const handleSurface = (event: MouseEvent) => {
+      if (!host.dataset.ready || event.button !== 0) return;
+      if (isControl(event)) {
+        // Keep form interactions inside the shadow root without cancelling focus.
+        if (event.target === host) event.stopPropagation();
+        return;
+      }
+      if (event.type === "mousedown") event.preventDefault();
       event.stopPropagation();
-    });
+      clearChartCaret(block);
+    };
+    block.addEventListener("mousedown", handleSurface, { signal: events.signal });
+    block.addEventListener("click", handleSurface, { signal: events.signal });
     host.addEventListener("dblclick", (event) => {
       if (!isControl(event)) edit();
     });
@@ -191,7 +221,7 @@ export class ChartEditor {
         edit();
       }
     });
-    for (const event of ["click", "dblclick", "keydown"]) {
+    for (const event of ["dblclick", "keydown"]) {
       host.addEventListener(event, (e) => e.stopPropagation());
     }
 
@@ -215,6 +245,7 @@ export class ChartEditor {
     const preview = this.previews.get(block);
     if (!preview) return;
     this.previews.delete(block);
+    preview.events.abort();
     preview.button.remove();
     preview.host.remove();
     preview.finalize?.();
