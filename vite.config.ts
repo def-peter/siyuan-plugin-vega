@@ -1,5 +1,9 @@
-import { copyFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { zipSync } from "fflate";
 import { defineConfig } from "vite";
+
+const metadata = ["plugin.json", "README.md", "README.zh-CN.md"];
 
 export default defineConfig(({ mode }) => ({
   build: {
@@ -7,6 +11,7 @@ export default defineConfig(({ mode }) => ({
       entry: "src/index.ts",
       formats: ["cjs"],
       fileName: () => "index.js",
+      cssFileName: "index",
     },
     rolldownOptions: {
       external: ["siyuan"],
@@ -18,9 +23,19 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     {
       name: "siyuan-plugin-files",
-      async writeBundle({ dir }) {
-        const files = ["plugin.json", "README.md", "README.zh-CN.md"];
-        await Promise.all(files.map((file) => copyFile(file, `${dir}/${file}`)));
+      buildStart() {
+        for (const file of metadata) this.addWatchFile(file);
+      },
+      async writeBundle({ dir = "dist" }) {
+        for (const file of metadata) await copyFile(file, join(dir, file));
+        if (mode !== "production") return;
+
+        // Keep the plugin at the zip root and exclude local builds and source maps.
+        const files: Record<string, Uint8Array> = {};
+        for (const name of [...metadata, "index.js", "index.css"]) {
+          files[name] = await readFile(join(dir, name));
+        }
+        await writeFile("package.zip", zipSync(files));
       },
     },
   ],
