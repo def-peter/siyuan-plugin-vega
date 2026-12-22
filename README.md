@@ -69,5 +69,4 @@ only handles `NodeCustomBlock` elements with different Markdown syntax.
 See the [official plugin sample](https://github.com/siyuan-note/plugin-sample)
 and [marketplace guidelines](https://github.com/siyuan-note/bazaar).
 
-This is an independent community plugin. Its icon draws on the
-[Vega project logo](https://github.com/vega/logos). See [NOTICE.txt](NOTICE.txt) for the artwork license.
+This is an independent community plugin.

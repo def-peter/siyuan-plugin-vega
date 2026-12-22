@@ -59,4 +59,4 @@ pnpm build
 
 开发规范见[官方插件示例](https://github.com/siyuan-note/plugin-sample/blob/main/README.zh-CN.md)和[集市说明](https://github.com/siyuan-note/bazaar/blob/main/README.zh-CN.md)。
 
-这是独立开发的社区插件。图标设计参考了 [Vega 项目标志](https://github.com/vega/logos)，相关许可见 [NOTICE.txt](NOTICE.txt)。
+这是独立开发的社区插件。

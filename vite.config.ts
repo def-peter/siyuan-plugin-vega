@@ -9,7 +9,6 @@ const metadata = [
   ...Object.values(manifest.readme),
   manifest.icon,
   manifest.preview,
-  "NOTICE.txt",
 ];
 
 export default defineConfig(({ mode }) => ({
