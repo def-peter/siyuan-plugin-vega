@@ -2,11 +2,33 @@
 
 [简体中文](README.zh-CN.md)
 
-A SiYuan plugin in development for rendering interactive charts from
-`vega-lite` and `vega` code blocks.
+Render interactive charts from ordinary `vega-lite` and `vega` code blocks in
+the SiYuan editor. Disabling the plugin leaves the original JSON intact.
 
-The scaffold includes a JSON parser and a Vega-Embed rendering method.
-The editor does not yet detect or render blocks automatically.
+## Try it
+
+In a SiYuan 3.9.0+ test workspace, install the built `package.zip` from
+the marketplace's downloaded tab and enable Vega Charts. Create a code
+block, set its language to `vega-lite`, paste this JSON and leave the block.
+
+```json
+{
+  "data": {"values": [{"day": "Mon", "count": 12}, {"day": "Tue", "count": 19}]},
+  "mark": {"type": "bar", "tooltip": true},
+  "encoding": {
+    "x": {"field": "day", "type": "ordinal", "sort": null},
+    "y": {"field": "count", "type": "quantitative"}
+  }
+}
+```
+
+Hover for values. Double-click the chart or focus it and press Enter to
+edit its source. Leave the block to render again. Errors appear below the
+editable source. Charts follow SiYuan's light and dark themes.
+
+Use the `vega` language for Vega specifications. Use inline data from trusted
+sources. External resource loading and note-supplied Vega-Embed options are
+disabled. Tested in a simulated editor, pending in-app verification.
 
 ## Development
 
@@ -26,11 +48,10 @@ Run `pnpm build` again to refresh the archive.
 
 ## Editor integration
 
-The target is ordinary fenced code blocks. In SiYuan 3.9.0,
+The plugin observes ordinary code blocks using SiYuan editor events and
+DOM mutations. Each chart lives in a shadow root. In SiYuan 3.9.0,
 [`customBlockRenders`](https://github.com/siyuan-note/siyuan/blob/v3.9.0/app/src/plugin/customBlockRender.ts#L114-L130)
-only handles `NodeCustomBlock` elements. Registering a renderer there would
-require different Markdown syntax. The editor integration still needs to
-handle code block updates and release chart resources when blocks disappear.
+only handles `NodeCustomBlock` elements with different Markdown syntax.
 
 See the [official plugin sample](https://github.com/siyuan-note/plugin-sample)
 and [marketplace guidelines](https://github.com/siyuan-note/bazaar).

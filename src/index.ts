@@ -1,47 +1,58 @@
-import { Plugin } from "siyuan";
-import embed, { type Result } from "vega-embed";
-import { parseChart } from "./chart";
+import { getAllEditor, Plugin, type IProtyle } from "siyuan";
+import { ChartEditor } from "./editor";
+import { tooltipId } from "./chart";
 import "./index.css";
 
+const events = [
+  "loaded-protyle-static",
+  "loaded-protyle-dynamic",
+  "switch-protyle",
+  "switch-protyle-mode",
+] as const;
+
+type EditorEvent = CustomEvent<{ protyle: IProtyle }>;
+
 export default class VegaPlugin extends Plugin {
-  private readonly charts = new Set<() => void>();
+  private readonly editors = new Map<IProtyle, ChartEditor>();
+  private readonly theme = new MutationObserver(() => {
+    for (const editor of this.editors.values()) editor.refresh();
+  });
 
-  /** Use a dedicated container and call the returned cleanup when removing it. */
-  async renderChart(container: HTMLElement, language: string, source: string) {
-    const chart = parseChart(language, source);
-    if (!chart) return;
+  onload() {
+    for (const name of events) this.eventBus.on(name, this.open);
+    this.eventBus.on("destroy-protyle", this.close);
+    this.theme.observe(document.documentElement, { attributeFilter: ["data-theme-mode"] });
+  }
 
-    const mount = container.ownerDocument.createElement("div");
-    mount.className = "siyuan-plugin-vega";
-    container.append(mount);
+  onLayoutReady() {
+    for (const editor of getAllEditor()) this.attach(editor.protyle);
+  }
 
-    let result: Result | undefined;
-    const dispose = () => {
-      if (!this.charts.delete(dispose)) return;
-      mount.remove();
-      result?.finalize();
-    };
+  private readonly open = (event: EditorEvent) => this.attach(event.detail.protyle);
+  private readonly close = (event: EditorEvent) => this.detach(event.detail.protyle);
 
-    this.charts.add(dispose);
-    try {
-      result = await embed(mount, chart.spec, {
-        mode: chart.mode,
-        actions: false,
-      });
-    } catch (error) {
-      dispose();
-      throw error;
-    }
-
-    // The plugin may have unloaded while Vega was loading data.
-    if (!this.charts.has(dispose)) {
-      result.finalize();
+  private attach(protyle: IProtyle) {
+    const root = protyle.wysiwyg?.element;
+    const previous = this.editors.get(protyle);
+    if (previous && previous.root === root) {
+      previous.refresh();
       return;
     }
-    return dispose;
+    this.detach(protyle);
+    if (root) this.editors.set(protyle, new ChartEditor(root));
+  }
+
+  private detach(protyle: IProtyle) {
+    this.editors.get(protyle)?.destroy();
+    this.editors.delete(protyle);
   }
 
   onunload() {
-    for (const dispose of this.charts) dispose();
+    for (const name of events) this.eventBus.off(name, this.open);
+    this.eventBus.off("destroy-protyle", this.close);
+    this.theme.disconnect();
+    for (const editor of this.editors.values()) editor.destroy();
+    this.editors.clear();
+    document.getElementById(tooltipId)?.remove();
   }
 }

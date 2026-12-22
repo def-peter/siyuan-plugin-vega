@@ -1,4 +1,16 @@
 .siyuan-plugin-vega {
   max-width: 100%;
   overflow-x: auto;
+  padding: 8px 12px;
+  line-height: normal;
+}
+
+.code-block:has(> .siyuan-plugin-vega[data-ready]) > .hljs {
+  display: none !important;
+}
+
+.siyuan-plugin-vega[data-error] {
+  color: var(--b3-theme-error);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
 }

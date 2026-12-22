@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { App } from "siyuan";
+import { editors } from "./siyuan";
+
+// jsdom has no canvas. Vega falls back to its SVG text measurement estimates.
+vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+const { default: VegaPlugin } = await import("../src/index");
+const lite = JSON.stringify({
+  data: { values: [{ x: "A", y: 1 }, { x: "B", y: 3 }] },
+  mark: { type: "bar", tooltip: true },
+  encoding: { x: { field: "x", type: "nominal" }, y: { field: "y", type: "quantitative" } },
+});
+const vega = JSON.stringify({
+  width: 100, height: 60,
+  marks: [{ type: "text", encode: { enter: { text: { value: "Hello" } } } }],
+});
+const root = document.createElement("div");
+root.className = "protyle-wysiwyg";
+const protyle = { wysiwyg: { element: root } };
+let plugin: InstanceType<typeof VegaPlugin>;
+const host = () => root.querySelector<HTMLElement>(".siyuan-plugin-vega");
+const svg = () => host()?.shadowRoot?.querySelector("svg");
+
+function addBlock(source = lite, language = "vega-lite") {
+  const block = document.createElement("div");
+  block.className = "code-block";
+  block.dataset.type = "NodeCodeBlock";
+  block.innerHTML = `
+    <div class="protyle-action"><span class="protyle-action__language"></span></div>
+    <div class="hljs"><div contenteditable="false">1</div><div contenteditable="true"></div></div>
+    <div class="protyle-attr"></div>`;
+  block.querySelector(".protyle-action__language")!.textContent = language;
+  const code = block.querySelector<HTMLElement>(".hljs > :last-child")!;
+  code.textContent = source;
+  root.append(block);
+  return { block, code };
+}
+
+beforeEach(() => {
+  document.body.append(root);
+  plugin = new VegaPlugin({
+    app: {} as App, name: "siyuan-plugin-vega", displayName: "Vega Charts", i18n: {},
+  });
+  plugin.onload();
+});
+
+afterEach(() => {
+  plugin.onunload();
+  vi.restoreAllMocks();
+  root.replaceChildren();
+  root.remove();
+  editors.length = 0;
+  delete document.documentElement.dataset.themeMode;
+});
+
+it("renders real Vega-Lite bars, keeps source intact and restores it on unload", async () => {
+  const { block } = addBlock();
+  const original = block.innerHTML;
+  editors.push({ protyle });
+  plugin.onLayoutReady();
+  await vi.waitFor(() => expect(host()?.dataset.ready, host()?.shadowRoot?.textContent).toBe("true"));
+  expect(svg()?.querySelectorAll(".mark-rect path")).toHaveLength(2);
+  const bar = svg()!.querySelector(".mark-rect path")!;
+  bar.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: 12, clientY: 10 }));
+  await vi.waitFor(() => expect(document.querySelector("#siyuan-plugin-vega-tooltip")?.textContent).toContain("A"));
+  expect(block.querySelector(".hljs > :last-child")!.textContent).toBe(lite);
+  plugin.eventBus.emit("loaded-protyle-static", { protyle });
+  expect(root.querySelectorAll(".siyuan-plugin-vega")).toHaveLength(1);
+  plugin.onunload();
+  expect(block.innerHTML).toBe(original);
+  expect(document.querySelector("#siyuan-plugin-vega-tooltip")).toBeNull();
+});
+
+it("cleans up late and current chart results exactly once", async () => {
+  const charts = await import("../src/chart");
+  const late = vi.fn();
+  const active = vi.fn();
+  vi.spyOn(charts, "renderChart")
+    .mockResolvedValueOnce({ finalize: late })
+    .mockResolvedValueOnce({ finalize: active });
+  addBlock();
+  plugin.eventBus.emit("loaded-protyle-static", { protyle });
+  plugin.eventBus.emit("destroy-protyle", { protyle });
+  plugin.eventBus.emit("loaded-protyle-static", { protyle });
+  await vi.waitFor(() => expect(host()?.dataset.ready).toBe("true"));
+  expect(late).toHaveBeenCalledTimes(1);
+  expect(active).not.toHaveBeenCalled();
+  plugin.onunload();
+  expect(active).toHaveBeenCalledTimes(1);
+});
+
+it("replaces empty hosts restored by undo and protects read-only source", async () => {
+  const { block, code } = addBlock();
+  code.setAttribute("contenteditable", "false");
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  block.replaceWith(block.cloneNode(true));
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  expect(root.querySelectorAll(".siyuan-plugin-vega")).toHaveLength(1);
+  host()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  expect(svg()).toBeTruthy();
+});
+
+it("handles lazy loading, theme changes, language changes and editor destruction", async () => {
+  plugin.eventBus.emit("loaded-protyle-dynamic", { protyle });
+  const { block } = addBlock(vega, "vega");
+  await vi.waitFor(() => expect(svg()?.textContent).toContain("Hello"));
+  const light = host();
+  document.documentElement.dataset.themeMode = "dark";
+  await vi.waitFor(() => expect(host()).not.toBe(light));
+  await vi.waitFor(() => expect(svg()?.textContent).toContain("Hello"));
+  block.querySelector(".protyle-action__language")!.textContent = "json";
+  await vi.waitFor(() => expect(host()).toBeNull());
+  addBlock();
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  plugin.eventBus.emit("destroy-protyle", { protyle });
+  expect(host()).toBeNull();
+});
+
+it("shows the native editor on double-click and renders again on blur", async () => {
+  const { code } = addBlock();
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  host()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  expect(document.activeElement).toBe(code);
+  code.textContent = "{";
+  await Promise.resolve();
+  expect(host()).toBeNull();
+  code.blur();
+  await vi.waitFor(() => expect(host()?.dataset.error).toBe("true"));
+  expect(host()?.dataset.ready).toBeUndefined();
+  code.textContent = lite;
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+});
+
+it("ignores other languages and refuses external chart data", async () => {
+  addBlock(lite, "json");
+  plugin.eventBus.emit("loaded-protyle-static", { protyle });
+  expect(host()).toBeNull();
+  const { block } = addBlock('{"data":{"url":"https://example.org/data"},"mark":"bar"}');
+  await vi.waitFor(() => expect(host()?.shadowRoot?.textContent).toContain("data.values"));
+  block.remove();
+  await vi.waitFor(() => expect(block.querySelector(".siyuan-plugin-vega")).toBeNull());
+});

@@ -2,9 +2,27 @@
 
 [English](README.md)
 
-这是一个开发中的思源笔记插件，目标是把 `vega-lite` 和 `vega` 代码块渲染为交互式图表。
+在思源笔记的编辑器中，将普通的 `vega-lite` 和 `vega` 代码块自动渲染为交互式图表。插件保留原始 JSON，停用后仍可查看和编辑代码。
 
-目前已提供 JSON 解析和 Vega-Embed 渲染方法，尚未接入思源编辑器，打开笔记时还不会自动显示图表。
+## 试用
+
+1. 在思源 3.9.0 或更高版本的测试工作空间中，打开「集市 → 已下载 → 安装本地包」，选择构建生成的 `package.zip`，启用「Vega 图表」。
+2. 新建代码块，语言设为 `vega-lite`，粘贴下面的 JSON，再将光标移出代码块。
+
+```json
+{
+  "data": {"values": [{"day": "Mon", "count": 12}, {"day": "Tue", "count": 19}]},
+  "mark": {"type": "bar", "tooltip": true},
+  "encoding": {
+    "x": {"field": "day", "type": "ordinal", "sort": null},
+    "y": {"field": "count", "type": "quantitative"}
+  }
+}
+```
+
+悬停查看数值。双击图表或聚焦后按回车可编辑源码，移出光标后重新渲染。渲染失败时源码保持可见，错误信息显示在下方。图表会随思源明暗主题切换。
+
+使用 `vega` 语言时请填写 Vega 规范。首版使用内联数据，禁用外部资源加载，不读取笔记中的 Vega-Embed 选项。仅打开可信来源的图表。当前已通过模拟编辑器测试，尚未在思源客户端验证。
 
 ## 本地开发
 
@@ -20,8 +38,6 @@ pnpm build
 
 开发时可运行 `pnpm dev` 监听文件变化并更新 `dist/`。需要更新安装包时，重新运行 `pnpm build`。
 
-## 编辑器接入
-
-目标是让用户直接使用普通 Markdown 代码块。思源 3.9.0 的 [`customBlockRenders`](https://github.com/siyuan-note/siyuan/blob/v3.9.0/app/src/plugin/customBlockRender.ts#L114-L130) 仅处理 `NodeCustomBlock`，使用该接口需要改写笔记语法。后续接入编辑器时，还需处理代码块内容更新和图表销毁。
+插件通过思源编辑器事件和 DOM 观察器识别普通代码块，使用 Shadow DOM 隔离图表。思源 3.9.0 的 [`customBlockRenders`](https://github.com/siyuan-note/siyuan/blob/v3.9.0/app/src/plugin/customBlockRender.ts#L114-L130) 仅处理专用自定义块。
 
 开发规范见[官方插件示例](https://github.com/siyuan-note/plugin-sample/blob/main/README.zh-CN.md)和[集市说明](https://github.com/siyuan-note/bazaar/blob/main/README.zh-CN.md)。
