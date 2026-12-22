@@ -10,7 +10,7 @@ the JSON after disabling the plugin.
 
 ## Get started
 
-1. In **SiYuan 3.9.0 or later**, open the marketplace's downloaded tab, install the local `package.zip` and enable **Vega Charts**. See Development below to build the package from source.
+1. In **SiYuan 3.9.0 or later**, search the marketplace for **Vega Charts**. If the plugin isn't listed yet, [download package.zip](https://github.com/def-peter/siyuan-plugin-vega/releases/latest/download/package.zip) and install it as a local package from the marketplace's downloaded tab. Enable the plugin after installation.
 2. Type `/vega` on a new line. Choose **Insert Vega-Lite chart** for a first chart, or **Insert Vega chart** if you have a [Vega specification](https://vega.github.io/vega/docs/).
 3. Leave the code block to render the chart. Click the pencil in the upper right or focus the chart with Tab and press Enter to edit the source. Leave the block to see your changes.
 

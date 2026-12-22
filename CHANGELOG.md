@@ -1,14 +1,16 @@
 # Vega for SiYuan 更新日志
 
-## 本地测试版本 · 2026-12-22
+## [0.1.8](https://github.com/def-peter/siyuan-plugin-vega/releases/tag/v0.1.8) · 2026-12-22
 
-以下版本仅生成了本地安装包。
-
-### 0.1.8
+首次公开发布。支持在思源笔记中用 `/vega` 插入 Vega-Lite 或 Vega 图表，点击铅笔即可编辑代码块中的 JSON。
 
 - 修复多图层和拼接图表可能缺少部分数据却没有提示的问题。渲染时如果外部数据加载被拦截，插件会保留源码并提示使用 `data.values`。改用内联数据后，移出光标即可恢复预览。
 - 调整本地开发所需的 Node.js 版本说明，与测试依赖保持一致。
 - 项目采用 [MIT 许可证](LICENSE)。安装包随附项目许可证、第三方依赖许可和本更新日志。
+
+## 本地测试版本 · 2026-12-22
+
+以下版本仅生成了本地安装包。
 
 ### [0.1.7](https://github.com/def-peter/siyuan-plugin-vega/commit/79b1b98)
 

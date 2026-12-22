@@ -8,7 +8,7 @@
 
 ## 安装和使用
 
-1. 在思源 **3.9.0 或更高版本**中打开「集市 → 已下载 → 安装本地包」，选择 `package.zip`，启用「Vega 图表」。从源码生成安装包的方法见下文。
+1. 在思源 **3.9.0 或更高版本**的集市中搜索「Vega 图表」。如果尚未收录，可[下载 package.zip](https://github.com/def-peter/siyuan-plugin-vega/releases/latest/download/package.zip)，通过「集市 → 已下载 → 安装本地包」安装。安装后启用插件。
 2. 在正文新起一行，输入 `/vega` 或 `/图表`。第一次使用建议选「插入 Vega-Lite 图表」。已有 [Vega 规范](https://vega.github.io/vega/docs/) 时，选「插入 Vega 图表」。
 3. 将光标移出代码块查看图表。点击右上角的铅笔编辑源码，也可以用 Tab 聚焦图表后按回车。移出光标后图表会更新。
 
