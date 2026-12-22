@@ -1,6 +1,6 @@
 {
   "name": "siyuan-plugin-vega",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Render interactive Vega and Vega-Lite charts from code blocks in SiYuan.",
   "author": "def-peter",
   "repository": "github:def-peter/siyuan-plugin-vega",

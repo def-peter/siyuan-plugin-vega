@@ -18,7 +18,7 @@
 
 /* Only writable previews have an edit button. Leave the source toolbar intact. */
 .code-block > .protyle-action:has(> .siyuan-plugin-vega-edit) {
-  & > :is(.protyle-action__language, .protyle-action__copy) {
+  & > .protyle-action__copy {
     display: none;
   }
 
