@@ -183,7 +183,7 @@ export class ChartEditor {
       doc.getSelection()?.collapse(code, 0);
     };
     button.type = "button";
-    button.className = "siyuan-plugin-vega-edit protyle-icon protyle-icon--only ariaLabel";
+    button.className = "siyuan-plugin-vega-edit protyle-icon protyle-icon--first ariaLabel";
     button.dataset.position = "4north";
     button.innerHTML = '<svg aria-hidden="true"><use href="#iconEdit"></use></svg>';
     button.contentEditable = "false";

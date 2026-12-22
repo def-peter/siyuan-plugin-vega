@@ -16,10 +16,32 @@
   margin: 4px;
 }
 
-.siyuan-plugin-vega-edit {
-  align-self: center;
-  margin: 0 4px 0 auto;
+/* Some themes style SiYuan's spans differently from the edit button. */
+.code-block > .protyle-action:has(> .siyuan-plugin-vega-edit)
+  > :is(.siyuan-plugin-vega-edit, .protyle-action__copy, .protyle-action__menu) {
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 4px;
   border: 0;
+  border-radius: 0;
+  color: var(--b3-theme-on-background);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+
+  &:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  &.siyuan-plugin-vega-edit {
+    margin-left: auto;
+    border-radius: var(--b3-border-radius) 0 0 var(--b3-border-radius);
+  }
+
+  &.protyle-action__menu {
+    border-radius: 0 var(--b3-border-radius) var(--b3-border-radius) 0;
+  }
 }
 
 .siyuan-plugin-vega-edit:focus-visible {
