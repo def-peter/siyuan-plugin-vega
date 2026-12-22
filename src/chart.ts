@@ -22,13 +22,21 @@ export function parseChart(
   return { mode, spec: spec as VisualizationSpec };
 }
 
-function inlineLoader() {
+function externalResourceError(chinese: boolean) {
+  return new Error(chinese
+    ? "已禁用外部资源，请将数据写入 data.values。"
+    : "External resources are disabled. Use data.values.");
+}
+
+function inlineLoader(chinese: boolean) {
   const local = loader();
+  const resources: { loader: typeof local; error?: Error } = { loader: local };
   const deny = async () => {
-    throw new Error("External resources are disabled. Use data.values.");
+    resources.error ??= externalResourceError(chinese);
+    throw resources.error;
   };
   local.sanitize = local.load = local.http = local.file = deny;
-  return local;
+  return resources;
 }
 
 export const tooltipId = "siyuan-plugin-vega-tooltip";
@@ -52,17 +60,17 @@ export async function renderChart(
       window: ["mousemove", "mouseup", "touchmove", "touchend", "pointermove", "pointerup"],
     },
   };
+  const chinese = target.ownerDocument.documentElement.lang.startsWith("zh");
   for (const dataset of [spec.data].flat()) {
-    if (dataset && "url" in dataset) {
-      throw new Error("External data is disabled. Use data.values.");
-    }
+    if (dataset && "url" in dataset) throw externalResourceError(chinese);
   }
-  return embed(target, spec, {
+  const resources = inlineLoader(chinese);
+  const result = await embed(target, spec, {
     mode,
     actions: false,
     ast: true,
     renderer: "svg",
-    loader: inlineLoader(),
+    loader: resources.loader,
     theme: dark ? "dark" : undefined,
     config: { background: "transparent" },
     tooltip: {
@@ -77,4 +85,10 @@ export async function renderChart(
       },
     },
   });
+  // Vega can resolve with a partial view after a nested dataset fails to load.
+  if (resources.error) {
+    result.finalize();
+    throw resources.error;
+  }
+  return result;
 }

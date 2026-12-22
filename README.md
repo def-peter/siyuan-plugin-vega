@@ -40,12 +40,12 @@ To reproduce the preview, paste the [two-week reading example](https://github.co
 ## Usage notes
 
 - **Interaction** depends on the specification, including tooltips, zoom and double-click gestures. Charts follow SiYuan's light and dark themes.
-- **Offline rendering** works with inline data in `data.values`. The plugin bundles the rendering libraries, blocks external resources and ignores Vega-Embed options supplied by notes. Only open charts you trust.
+- **Offline rendering** works with inline data in `data.values`. The plugin bundles the rendering libraries, blocks external resources and ignores Vega-Embed options supplied by notes. If a layer tries to load external data during rendering, the plugin keeps the source visible and shows an error to avoid displaying an incomplete chart. Only open charts you trust.
 - **Troubleshooting** starts with checking the block language and moving the caret outside the block. Errors appear below the source. When reporting issues, include your SiYuan and plugin versions and a minimal example without sensitive data.
 
 ## Development
 
-Use Node.js 24 or later and pnpm 12.
+Use pnpm 12 with Node.js 24.x (24.15.0 or later in that series) or Node.js 26 and above.
 
 ```sh
 pnpm install --frozen-lockfile

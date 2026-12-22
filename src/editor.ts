@@ -1,3 +1,4 @@
+import type { Mode } from "vega-embed";
 import { chartMode, renderChart } from "./chart";
 
 const blockSelector = '[data-type="NodeCodeBlock"].code-block';
@@ -9,7 +10,7 @@ interface Preview {
   button: HTMLButtonElement;
   events: AbortController;
   source: string;
-  mode: string;
+  mode: Mode;
   dark: boolean;
   finalize?: () => void;
 }
@@ -174,7 +175,12 @@ export class ChartEditor {
     const preview: Preview = { host, button, code, source, mode, dark, events };
     this.previews.set(block, preview);
     code.parentElement!.after(host);
+    this.bindInteractions(block, preview);
+    void this.render(block, preview, mount);
+  }
 
+  private bindInteractions(block: HTMLElement, { host, button, code, events }: Preview) {
+    const doc = block.ownerDocument;
     const chinese = doc.documentElement.lang.startsWith("zh");
     const edit = () => {
       if (!this.writable(code)) return;
@@ -221,8 +227,12 @@ export class ChartEditor {
     for (const event of ["dblclick", "keydown"]) {
       host.addEventListener(event, (e) => e.stopPropagation());
     }
+  }
 
-    void renderChart(mount, mode, source, dark).then((result) => {
+  private async render(block: HTMLElement, preview: Preview, mount: HTMLElement) {
+    const { host, mode, source, dark } = preview;
+    try {
+      const result = await renderChart(mount, mode, source, dark);
       if (this.previews.get(block) !== preview) {
         result.finalize();
         return;
@@ -230,12 +240,13 @@ export class ChartEditor {
       preview.finalize = result.finalize;
       host.dataset.ready = "true";
       this.syncAction(preview);
-    }).catch((error: unknown) => {
+    } catch (error) {
       if (this.previews.get(block) !== preview) return;
       host.dataset.error = "true";
+      const chinese = block.ownerDocument.documentElement.lang.startsWith("zh");
       const message = error instanceof Error ? error.message : String(error);
       mount.textContent = chinese ? `图表渲染失败 · ${message}` : `Chart error · ${message}`;
-    });
+    }
   }
 
   private remove(block: HTMLElement) {

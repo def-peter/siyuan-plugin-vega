@@ -293,3 +293,39 @@ it("ignores other languages and refuses external chart data", async () => {
   block.remove();
   await vi.waitFor(() => expect(block.querySelector(".siyuan-plugin-vega")).toBeNull());
 });
+
+it.each(["external only", "mixed"])("rejects an incomplete layered preview (%s) and recovers after editing", async (kind) => {
+  const inline = { data: { values: [{ x: 1 }, { x: 2 }] }, mark: "bar" };
+  const points = { data: { url: "https://example.invalid/points.csv" }, mark: "point" };
+  const encoding = { x: { field: "x", type: "quantitative" } };
+  const source = JSON.stringify({ encoding, layer: kind === "mixed" ? [inline, points] : [points] });
+  const { block, code } = addBlock(source);
+  plugin.eventBus.emit("loaded-protyle-static", { protyle });
+  await vi.waitFor(() => expect(host()?.dataset.error).toBe("true"));
+  expect(host()?.dataset.ready).toBeUndefined();
+  expect(host()?.shadowRoot?.textContent).toContain("data.values");
+  expect(code.textContent).toBe(source);
+  expect(svg()).toBeNull();
+  expect(block.querySelector(".siyuan-plugin-vega-edit")).toBeNull();
+
+  code.textContent = JSON.stringify({ encoding, layer: [inline, { mark: "point", data: inline.data }] });
+  await vi.waitFor(() => expect(host()?.dataset.ready).toBe("true"));
+  expect(svg()?.querySelectorAll(".role-mark path")).toHaveLength(4);
+});
+
+it("keeps ordinary url fields in inline rows and isolates simultaneous renders", async () => {
+  document.documentElement.lang = "en";
+  const { block } = addBlock(JSON.stringify({
+    data: { values: [{ url: "A" }, { url: "B" }] },
+    mark: "bar",
+    encoding: { x: { field: "url", type: "nominal" } },
+  }));
+  const other = addBlock(JSON.stringify({
+    hconcat: [{ data: { url: "https://example.invalid/data.csv" }, mark: "point" }],
+  }));
+  plugin.eventBus.emit("loaded-protyle-static", { protyle });
+  await vi.waitFor(() => expect(other.block.querySelector("[data-error]")).toBeTruthy());
+  expect(other.block.querySelector("[data-error]")?.shadowRoot?.textContent).toContain("External resources");
+  await vi.waitFor(() => expect(block.querySelector("[data-ready]")).toBeTruthy());
+  expect(svg()?.querySelectorAll(".mark-rect path")).toHaveLength(2);
+});
