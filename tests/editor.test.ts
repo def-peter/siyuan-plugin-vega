@@ -49,6 +49,8 @@ beforeEach(() => {
 afterEach(() => {
   plugin.onunload();
   vi.restoreAllMocks();
+  root.removeAttribute("contenteditable");
+  root.removeAttribute("data-readonly");
   root.replaceChildren();
   root.remove();
   editors.length = 0;
@@ -167,6 +169,58 @@ it("shows the native editor on double-click and renders again on blur", async ()
   expect(host()?.dataset.ready).toBeUndefined();
   code.textContent = lite;
   await vi.waitFor(() => expect(svg()).toBeTruthy());
+});
+
+it("keeps the source visible when Chromium focuses the editing root instead of the code", async () => {
+  root.setAttribute("contenteditable", "true");
+  const { code } = addBlock();
+  const next = document.createElement("div");
+  root.append(next);
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  root.focus();
+  vi.spyOn(code, "focus").mockImplementation(() => root.focus());
+  host()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  expect(document.activeElement).toBe(root);
+  expect(code.contains(document.getSelection()!.anchorNode)).toBe(true);
+  await Promise.resolve();
+  expect(host()).toBeNull();
+  document.getSelection()!.collapse(next, 0);
+  document.dispatchEvent(new Event("selectionchange"));
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+});
+
+it("prevents native caret placement on a bar without swallowing Vega events or form focus", async () => {
+  addBlock();
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  const bar = svg()!.querySelector(".mark-rect path")!;
+  const listener = vi.fn();
+  bar.addEventListener("mousedown", listener);
+  const down = () => new MouseEvent("mousedown", { bubbles: true, composed: true, cancelable: true });
+  expect(bar.dispatchEvent(down())).toBe(false);
+  expect(listener).toHaveBeenCalledOnce();
+  const input = document.createElement("input");
+  host()!.shadowRoot!.append(input);
+  expect(input.dispatchEvent(down())).toBe(true);
+});
+
+it("provides an edit action only for writable charts and removes it on entering source", async () => {
+  const { block, code } = addBlock();
+  const action = () => block.querySelector<HTMLButtonElement>('.protyle-action button[aria-label="编辑源码"]');
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  expect(action()).toBeTruthy();
+  action()!.click();
+  expect(document.activeElement).toBe(code);
+  expect(action()).toBeNull();
+  code.blur();
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  root.dataset.readonly = "true";
+  await Promise.resolve();
+  expect(action()).toBeNull();
+  host()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  expect(svg()).toBeTruthy();
 });
 
 it("ignores other languages and refuses external chart data", async () => {

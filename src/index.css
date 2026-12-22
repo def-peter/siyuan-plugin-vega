@@ -9,6 +9,41 @@
   display: none !important;
 }
 
+/* Reserve the toolbar's actual height, even when its controls fade out. */
+.code-block:has(> .siyuan-plugin-vega[data-ready]) > .protyle-action {
+  position: relative !important;
+  inset: auto !important;
+  margin: 4px;
+}
+
+.siyuan-plugin-vega-edit {
+  align-self: center;
+  margin: 0 6px 0 auto;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--b3-border-radius);
+  background: transparent;
+  color: var(--b3-theme-on-surface);
+  font: 13px/24px var(--b3-font-family);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.siyuan-plugin-vega-edit::before {
+  content: attr(aria-label);
+}
+
+.siyuan-plugin-vega-edit:is(:hover, :focus-visible) {
+  color: var(--b3-theme-on-background);
+  background: var(--b3-list-hover);
+}
+
+@media (hover: hover) {
+  .code-block:not(:hover, :focus-within) .siyuan-plugin-vega-edit {
+    opacity: 0;
+  }
+}
+
 .siyuan-plugin-vega[data-error] {
   color: var(--b3-theme-error);
   font-size: 0.875em;
