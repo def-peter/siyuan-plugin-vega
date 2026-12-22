@@ -16,32 +16,27 @@
   margin: 4px;
 }
 
-/* Some themes style SiYuan's spans differently from the edit button. */
-.code-block > .protyle-action:has(> .siyuan-plugin-vega-edit)
-  > :is(.siyuan-plugin-vega-edit, .protyle-action__copy, .protyle-action__menu) {
-  align-self: flex-start;
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  padding: 4px;
+/* Only writable previews have an edit button. Leave the source toolbar intact. */
+.code-block > .protyle-action:has(> .siyuan-plugin-vega-edit) {
+  & > :is(.protyle-action__language, .protyle-action__copy) {
+    display: none;
+  }
+
+  /* Match SiYuan's render-node icons even in themes that restyle code blocks. */
+  & > :is(.siyuan-plugin-vega-edit, .protyle-action__menu) {
+    color: var(--b3-theme-surface);
+    background-color: var(--b3-theme-on-surface);
+
+    &:is(:hover, :focus-visible) {
+      color: var(--b3-theme-background);
+      background-color: var(--b3-theme-on-background);
+    }
+  }
+}
+
+.siyuan-plugin-vega-edit {
+  margin-left: auto;
   border: 0;
-  border-radius: 0;
-  color: var(--b3-theme-on-background);
-  background: color-mix(in srgb, currentColor 5%, transparent);
-
-  &:is(:hover, :focus-visible) {
-    background: color-mix(in srgb, currentColor 14%, transparent);
-  }
-
-  &.siyuan-plugin-vega-edit {
-    margin-left: auto;
-    border-radius: var(--b3-border-radius) 0 0 var(--b3-border-radius);
-  }
-
-  &.protyle-action__menu {
-    border-radius: 0 var(--b3-border-radius) var(--b3-border-radius) 0;
-  }
 }
 
 .siyuan-plugin-vega-edit:focus-visible {
