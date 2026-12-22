@@ -1,0 +1,40 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "width": 706,
+  "height": 218,
+  "data": {
+    "values": [
+      {"日期": "周一", "本周": 30, "上周": 20},
+      {"日期": "周二", "本周": 45, "上周": 30},
+      {"日期": "周三", "本周": 25, "上周": 35},
+      {"日期": "周四", "本周": 50, "上周": 25},
+      {"日期": "周五", "本周": 40, "上周": 30},
+      {"日期": "周六", "本周": 70, "上周": 50},
+      {"日期": "周日", "本周": 60, "上周": 40}
+    ]
+  },
+  "transform": [{"fold": ["本周", "上周"], "as": ["周期", "分钟"]}],
+  "mark": {"type": "bar", "cornerRadiusTopLeft": 4, "cornerRadiusTopRight": 4},
+  "encoding": {
+    "x": {
+      "field": "日期", "type": "ordinal", "sort": null,
+      "axis": {"labelAngle": 0, "title": null, "labelPadding": 12}
+    },
+    "xOffset": {"field": "周期", "sort": ["本周", "上周"], "scale": {"paddingInner": 0.15}},
+    "y": {
+      "field": "分钟", "type": "quantitative",
+      "axis": {"title": null, "tickCount": 4, "domain": false, "gridDash": [3, 4]}
+    },
+    "color": {
+      "field": "周期", "type": "nominal",
+      "scale": {"domain": ["本周", "上周"], "range": ["#2863D5", "#F7B52A"]},
+      "legend": {"orient": "top", "title": null, "columnPadding": 24, "symbolType": "circle"}
+    },
+    "tooltip": [{"field": "日期"}, {"field": "周期"}, {"field": "分钟", "type": "quantitative"}]
+  },
+  "config": {
+    "view": {"stroke": null},
+    "axis": {"ticks": false, "labelFontSize": 15, "labelPadding": 10},
+    "legend": {"labelFontSize": 15, "symbolSize": 140, "labelOffset": 8}
+  }
+}

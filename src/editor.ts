@@ -123,7 +123,7 @@ export class ChartEditor {
     }
     host.tabIndex = 0;
     host.setAttribute("aria-label", code.ownerDocument.documentElement.lang.startsWith("zh")
-      ? "双击或按回车编辑图表源码" : "Double-click or press Enter to edit chart source");
+      ? "按回车编辑图表源码" : "Press Enter to edit chart source");
     const toolbar = code.closest(blockSelector)?.querySelector(":scope > .protyle-action");
     if (toolbar && button.parentElement !== toolbar) {
       toolbar.insertBefore(button, toolbar.querySelector(".protyle-action__copy"));
@@ -212,9 +212,6 @@ export class ChartEditor {
     };
     block.addEventListener("mousedown", handleSurface, { signal: events.signal });
     block.addEventListener("click", handleSurface, { signal: events.signal });
-    host.addEventListener("dblclick", (event) => {
-      if (!isControl(event)) edit();
-    });
     host.addEventListener("keydown", (event) => {
       if (event.composedPath()[0] === host && event.key === "Enter") {
         event.preventDefault();

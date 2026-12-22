@@ -2,8 +2,15 @@ import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { zipSync } from "fflate";
 import { defineConfig } from "vite";
+import manifest from "./plugin.json" with { type: "json" };
 
-const metadata = ["plugin.json", "README.md", "README.zh-CN.md"];
+const metadata = [
+  "plugin.json",
+  ...Object.values(manifest.readme),
+  manifest.icon,
+  manifest.preview,
+  "NOTICE.txt",
+];
 
 export default defineConfig(({ mode }) => ({
   build: {

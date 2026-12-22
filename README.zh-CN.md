@@ -1,31 +1,45 @@
 # Vega for SiYuan · Vega 图表
 
-[English](README.md)
+[English](README.md) · [反馈问题](https://github.com/def-peter/siyuan-plugin-vega/issues) · [Vega-Lite 示例库](https://vega.github.io/vega-lite/examples/)
 
-在思源笔记的编辑器中，将普通的 `vega-lite` 和 `vega` 代码块自动渲染为交互式图表。插件保留原始 JSON，停用后仍可查看和编辑代码。
+在思源笔记中输入 `/vega`，插入一张可以直接修改的图表。数据和图表设置都保存在普通的 Markdown 代码块里，停用插件后仍能查看和编辑 JSON。
 
-## 试用
+![Vega 图表预览。蓝色和黄色的柱子对比两周的阅读时长，悬停显示当天的分钟数。](preview.png)
 
-1. 在思源 3.9.0 或更高版本的测试工作空间中，打开「集市 → 已下载 → 安装本地包」，选择构建生成的 `package.zip`，启用「Vega 图表」。
-2. 在正文新起一行，输入 `/vega`，选择「插入 Vega-Lite 图表」或「插入 Vega 图表」。也可以用 `/图表` 搜索。命令会在当前位置插入一个带示例数据的柱状图代码块。
-3. 将光标移出代码块查看图表。鼠标移到图表上，点击右上角的铅笔图标（编辑源码）即可修改数据。
+## 安装和使用
 
-也可以手动新建 `vega-lite` 代码块，粘贴下面的 JSON。
+1. 在思源 **3.9.0 或更高版本**中打开「集市 → 已下载 → 安装本地包」，选择 `package.zip`，启用「Vega 图表」。从源码生成安装包的方法见下文。
+2. 在正文新起一行，输入 `/vega` 或 `/图表`。第一次使用建议选「插入 Vega-Lite 图表」。已有 [Vega 规范](https://vega.github.io/vega/docs/) 时，选「插入 Vega 图表」。
+3. 将光标移出代码块查看图表。点击右上角的铅笔编辑源码，也可以用 Tab 聚焦图表后按回车。移出光标后图表会更新。
+
+## 用自己的数据画图
+
+新建语言为 `vega-lite` 的代码块，粘贴下面的 JSON。修改 `values` 里的分钟数即可更新柱高。将 `bar` 换成 `line` 可以改画折线图。
 
 ```json
 {
-  "data": {"values": [{"day": "Mon", "count": 12}, {"day": "Tue", "count": 19}]},
+  "width": 420,
+  "height": 220,
+  "data": {"values": [
+    {"日期": "周一", "分钟": 30},
+    {"日期": "周二", "分钟": 45},
+    {"日期": "周三", "分钟": 25}
+  ]},
   "mark": {"type": "bar", "tooltip": true},
   "encoding": {
-    "x": {"field": "day", "type": "ordinal", "sort": null},
-    "y": {"field": "count", "type": "quantitative"}
+    "x": {"field": "日期", "type": "ordinal", "sort": null, "axis": {"labelAngle": 0}},
+    "y": {"field": "分钟", "type": "quantitative"}
   }
 }
 ```
 
-悬停查看数值。双击图表或聚焦后按回车可编辑源码，移出光标后重新渲染。渲染失败时源码保持可见，错误信息显示在下方。图表会随思源明暗主题切换。
+预览图使用[两周阅读时长示例](https://github.com/def-peter/siyuan-plugin-vega/blob/main/examples/weekly-reading.vl.json)。复制完整 JSON 到 `vega-lite` 代码块即可复现。
 
-使用 `vega` 语言时请填写 Vega 规范。首版使用内联数据，禁用外部资源加载，不读取笔记中的 Vega-Embed 选项。仅打开可信来源的图表。
+## 使用说明
+
+- **交互**　悬停提示、缩放等行为由图表规范定义。插件将双击留给图表自身处理，支持跟随思源切换明暗主题。
+- **离线使用**　插件自带渲染引擎。请将数据写入 `data.values`，外部资源加载已禁用。插件会忽略笔记中的 Vega-Embed 选项。请仅打开可信的图表。
+- **排查问题**　如果只看到源码，检查代码块语言和光标位置。渲染失败时，错误信息会显示在源码下方。反馈时请附上思源版本、插件版本和不含敏感数据的最小示例。
 
 ## 本地开发
 
@@ -44,3 +58,5 @@ pnpm build
 插件通过思源编辑器事件和 DOM 观察器识别普通代码块，使用 Shadow DOM 隔离图表。思源 3.9.0 的 [`customBlockRenders`](https://github.com/siyuan-note/siyuan/blob/v3.9.0/app/src/plugin/customBlockRender.ts#L114-L130) 仅处理专用自定义块。
 
 开发规范见[官方插件示例](https://github.com/siyuan-note/plugin-sample/blob/main/README.zh-CN.md)和[集市说明](https://github.com/siyuan-note/bazaar/blob/main/README.zh-CN.md)。
+
+这是独立开发的社区插件。图标设计参考了 [Vega 项目标志](https://github.com/vega/logos)，相关许可见 [NOTICE.txt](NOTICE.txt)。

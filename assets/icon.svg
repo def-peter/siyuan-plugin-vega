@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Vega for SiYuan</title>
+  <path fill="#0692F2" d="M14 40h62l60 176H74Z"/>
+  <path fill="#2450B2" d="M74 216l60-176h62l-60 176Z"/>
+  <path fill="#FBC02D" d="M162 160h32v56h-32ZM210 100h32v116h-32Z"/>
+</svg>

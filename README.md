@@ -1,38 +1,47 @@
 # Vega for SiYuan
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Report an issue](https://github.com/def-peter/siyuan-plugin-vega/issues) · [Vega-Lite gallery](https://vega.github.io/vega-lite/examples/)
 
-Render interactive charts from ordinary `vega-lite` and `vega` code blocks in
-the SiYuan editor. Disabling the plugin leaves the original JSON intact.
+Type `/vega` in a SiYuan note to insert an editable chart. The data and chart
+settings live in an ordinary Markdown code block. You can still read and edit
+the JSON after disabling the plugin.
 
-## Try it
+![Vega Charts in SiYuan comparing reading time across two weeks, with a tooltip showing minutes for Saturday.](preview.png)
 
-In a SiYuan 3.9.0+ test workspace, install the built `package.zip` from
-the marketplace's downloaded tab and enable Vega Charts. On a new line,
-type `/vega` and select **Insert Vega-Lite chart** or **Insert Vega chart**.
-Leave the block to see the example bar chart. Hover over it and click
-the pencil icon (**Edit source**) in the upper right to change the data.
+## Get started
 
-You can also create a `vega-lite` code block manually and paste this JSON.
+1. In **SiYuan 3.9.0 or later**, open the marketplace's downloaded tab, install the local `package.zip` and enable **Vega Charts**. See Development below to build the package from source.
+2. Type `/vega` on a new line. Choose **Insert Vega-Lite chart** for a first chart, or **Insert Vega chart** if you have a [Vega specification](https://vega.github.io/vega/docs/).
+3. Leave the code block to render the chart. Click the pencil in the upper right or focus the chart with Tab and press Enter to edit the source. Leave the block to see your changes.
+
+## Plot your own data
+
+Paste this JSON into a `vega-lite` code block. Change the minutes in `values` to update the bars, or replace `bar` with `line` to draw a line chart.
 
 ```json
 {
-  "data": {"values": [{"day": "Mon", "count": 12}, {"day": "Tue", "count": 19}]},
+  "width": 420,
+  "height": 220,
+  "data": {"values": [
+    {"day": "Mon", "minutes": 30},
+    {"day": "Tue", "minutes": 45},
+    {"day": "Wed", "minutes": 25}
+  ]},
   "mark": {"type": "bar", "tooltip": true},
   "encoding": {
-    "x": {"field": "day", "type": "ordinal", "sort": null},
-    "y": {"field": "count", "type": "quantitative"}
+    "x": {"field": "day", "type": "ordinal", "sort": null, "axis": {"labelAngle": 0}},
+    "y": {"field": "minutes", "type": "quantitative"}
   }
 }
 ```
 
-Hover for values. Double-click the chart or focus it and press Enter to
-edit its source. Leave the block to render again. Errors appear below the
-editable source. Charts follow SiYuan's light and dark themes.
+To reproduce the preview, paste the [two-week reading example](https://github.com/def-peter/siyuan-plugin-vega/blob/main/examples/weekly-reading.vl.json) into a `vega-lite` block.
 
-Use the `vega` language for Vega specifications. Use inline data from trusted
-sources. External resource loading and note-supplied Vega-Embed options are
-disabled.
+## Usage notes
+
+- **Interaction** depends on the specification, including tooltips, zoom and double-click gestures. Charts follow SiYuan's light and dark themes.
+- **Offline rendering** works with inline data in `data.values`. The plugin bundles the rendering libraries, blocks external resources and ignores Vega-Embed options supplied by notes. Only open charts you trust.
+- **Troubleshooting** starts with checking the block language and moving the caret outside the block. Errors appear below the source. When reporting issues, include your SiYuan and plugin versions and a minimal example without sensitive data.
 
 ## Development
 
@@ -59,3 +68,6 @@ only handles `NodeCustomBlock` elements with different Markdown syntax.
 
 See the [official plugin sample](https://github.com/siyuan-note/plugin-sample)
 and [marketplace guidelines](https://github.com/siyuan-note/bazaar).
+
+This is an independent community plugin. Its icon draws on the
+[Vega project logo](https://github.com/vega/logos). See [NOTICE.txt](NOTICE.txt) for the artwork license.

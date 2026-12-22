@@ -155,11 +155,28 @@ it("handles lazy loading, theme changes, language changes and editor destruction
   expect(host()).toBeNull();
 });
 
-it("shows the native editor on double-click and renders again on blur", async () => {
+it("leaves double-click to the chart without opening the source", async () => {
+  addBlock();
+  plugin.eventBus.emit("switch-protyle", { protyle });
+  await vi.waitFor(() => expect(svg()).toBeTruthy());
+  const original = host()!;
+  const bar = svg()!.querySelector(".mark-rect path")!;
+  const chartHandler = vi.fn();
+  bar.addEventListener("dblclick", chartHandler);
+  bar.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }));
+  expect(chartHandler).toHaveBeenCalledOnce();
+  expect(host()).toBe(original);
+  original.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  expect(host()).toBe(original);
+  expect(original.getAttribute("aria-label")).not.toMatch(/双击|double.click/i);
+});
+
+it("shows the native editor on Enter and renders again on blur", async () => {
   const { code } = addBlock();
   plugin.eventBus.emit("switch-protyle", { protyle });
   await vi.waitFor(() => expect(svg()).toBeTruthy());
-  host()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  host()!.focus();
+  host()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   expect(document.activeElement).toBe(code);
   code.textContent = "{";
   await Promise.resolve();
@@ -180,7 +197,7 @@ it("keeps the source visible when Chromium focuses the editing root instead of t
   await vi.waitFor(() => expect(svg()).toBeTruthy());
   root.focus();
   vi.spyOn(code, "focus").mockImplementation(() => root.focus());
-  host()!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  root.querySelector<HTMLButtonElement>(".siyuan-plugin-vega-edit")!.click();
   expect(document.activeElement).toBe(root);
   expect(code.contains(document.getSelection()!.anchorNode)).toBe(true);
   await Promise.resolve();

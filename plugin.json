@@ -2,7 +2,7 @@
   "name": "siyuan-plugin-vega",
   "author": "def-peter",
   "url": "https://github.com/def-peter/siyuan-plugin-vega",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "minAppVersion": "3.9.0",
   "backends": ["all"],
   "frontends": ["all"],
@@ -12,12 +12,14 @@
     "zh-CN": "Vega 图表"
   },
   "description": {
-    "default": "Render interactive Vega and Vega-Lite charts in SiYuan.",
-    "zh-CN": "在思源笔记中渲染 Vega 和 Vega-Lite 交互式图表。"
+    "default": "Turn Vega and Vega-Lite code blocks into interactive charts. Type /vega to insert an example and edit the JSON directly in your notes. Works offline with inline data.",
+    "zh-CN": "将 Vega 和 Vega-Lite 代码块渲染为交互式图表。输入 /vega 插入示例，直接在笔记中编辑 JSON，使用内联数据即可离线查看。"
   },
   "readme": {
     "default": "README.md",
     "zh-CN": "README.zh-CN.md"
   },
-  "keywords": ["vega", "vega-lite", "charts", "图表", "数据可视化"]
+  "icon": "icon.png",
+  "preview": "preview.png",
+  "keywords": ["Vega", "Vega-Lite", "JSON", "charts", "data visualization", "图表", "数据可视化", "代码块", "离线"]
 }
