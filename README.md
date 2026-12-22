@@ -8,8 +8,11 @@ the SiYuan editor. Disabling the plugin leaves the original JSON intact.
 ## Try it
 
 In a SiYuan 3.9.0+ test workspace, install the built `package.zip` from
-the marketplace's downloaded tab and enable Vega Charts. Create a code
-block, set its language to `vega-lite`, paste this JSON and leave the block.
+the marketplace's downloaded tab and enable Vega Charts. On a new line,
+type `/vega` and select **Insert Vega-Lite chart** or **Insert Vega chart**.
+Leave the block to see the example bar chart. Double-click it to edit the data.
+
+You can also create a `vega-lite` code block manually and paste this JSON.
 
 ```json
 {
@@ -28,7 +31,7 @@ editable source. Charts follow SiYuan's light and dark themes.
 
 Use the `vega` language for Vega specifications. Use inline data from trusted
 sources. External resource loading and note-supplied Vega-Embed options are
-disabled. Tested in a simulated editor, pending in-app verification.
+disabled.
 
 ## Development
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { App } from "siyuan";
+import type { App, Protyle } from "siyuan";
 import { editors } from "./siyuan";
 
 // jsdom has no canvas. Vega falls back to its SVG text measurement estimates.
@@ -38,6 +38,7 @@ function addBlock(source = lite, language = "vega-lite") {
 }
 
 beforeEach(() => {
+  document.documentElement.lang = "zh-CN";
   document.body.append(root);
   plugin = new VegaPlugin({
     app: {} as App, name: "siyuan-plugin-vega", displayName: "Vega Charts", i18n: {},
@@ -52,6 +53,40 @@ afterEach(() => {
   root.remove();
   editors.length = 0;
   delete document.documentElement.dataset.themeMode;
+  document.documentElement.removeAttribute("lang");
+});
+
+it.each(["vega-lite", "vega"])("inserts a renderable %s block through the slash menu", async (mode) => {
+  const matches = plugin.protyleSlash.filter((command) =>
+    command.filter.some((term) => term.includes("vega")));
+  expect(matches).toHaveLength(2);
+  expect(matches[0].filter).toContain("图表");
+  const command = matches[mode === "vega-lite" ? 0 : 1];
+  expect(command.html).toContain(mode === "vega-lite" ? "插入 Vega-Lite 图表" : "插入 Vega 图表");
+  const Md2BlockDOM = vi.fn((markdown: string) => markdown);
+  const insert = vi.fn();
+  const editor = { protyle: { lute: { Md2BlockDOM } }, insert } as unknown as Protyle;
+  command.callback(editor, root);
+  expect(Md2BlockDOM).toHaveBeenCalledOnce();
+  const [markdown] = Md2BlockDOM.mock.calls[0];
+  expect(insert).toHaveBeenCalledWith(markdown, true);
+  const lines = markdown.split("\n");
+  expect(lines.shift()).toBe("```" + mode);
+  expect(lines.pop()).toBe("```");
+  plugin.eventBus.emit("loaded-protyle-static", { protyle });
+  addBlock(lines.join("\n"), mode);
+  await vi.waitFor(() => expect(host()?.dataset.ready, host()?.shadowRoot?.textContent).toBe("true"));
+  expect(svg()?.querySelectorAll(".mark-rect path")).toHaveLength(3);
+  expect(svg()?.textContent).toContain("一月");
+  plugin.onunload();
+  expect(plugin.protyleSlash).toEqual([]);
+});
+
+it("does not insert slash examples in read-only editors", () => {
+  const insert = vi.fn();
+  const editor = { protyle: { disabled: true, lute: {} }, insert } as unknown as Protyle;
+  for (const command of plugin.protyleSlash) command.callback(editor, root);
+  expect(insert).not.toHaveBeenCalled();
 });
 
 it("renders real Vega-Lite bars, keeps source intact and restores it on unload", async () => {

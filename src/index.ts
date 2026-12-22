@@ -1,6 +1,7 @@
 import { getAllEditor, Plugin, type IProtyle } from "siyuan";
 import { ChartEditor } from "./editor";
 import { tooltipId } from "./chart";
+import { chartCommands } from "./slash";
 import "./index.css";
 
 const events = [
@@ -19,6 +20,7 @@ export default class VegaPlugin extends Plugin {
   });
 
   onload() {
+    this.protyleSlash = chartCommands(document.documentElement.lang);
     for (const name of events) this.eventBus.on(name, this.open);
     this.eventBus.on("destroy-protyle", this.close);
     this.theme.observe(document.documentElement, { attributeFilter: ["data-theme-mode"] });
@@ -48,6 +50,7 @@ export default class VegaPlugin extends Plugin {
   }
 
   onunload() {
+    this.protyleSlash = [];
     for (const name of events) this.eventBus.off(name, this.open);
     this.eventBus.off("destroy-protyle", this.close);
     this.theme.disconnect();
